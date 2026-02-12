@@ -1,65 +1,201 @@
-import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-white dark:bg-background overflow-hidden relative">
+      {/* Floating cards layer - behind hero text, pushed to edges */}
+      <div className="pointer-events-none fixed inset-0 hidden lg:block">
+        {/* Support my art - top left */}
+        <div className="absolute left-[4%] top-[10%] w-48 rotate-[-6deg]">
+          <FloatingCard
+            className="bg-amber-50 dark:bg-amber-950/30"
+            icon="☕"
+            iconBg="bg-amber-500/20 text-amber-700"
+            title="Support my art"
+            cta="Support"
+            ctaClass="bg-emerald-500 text-white"
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        {/* The Verge + Gadget Reviews cluster - bottom left */}
+        <div className="absolute left-[3%] bottom-[12%] w-52 rotate-[2deg]">
+          <FloatingCard
+            className="bg-white shadow-xl dark:bg-card"
+            icon="V"
+            iconBg="bg-violet-500 text-white font-bold"
+            title="The Verge is partnering with the Computer History Museum"
+            sub="theverge.com"
+          />
+          <div className="absolute -bottom-6 -right-8 w-40 rotate-[-4deg]">
+            <FloatingCard
+              className="bg-red-50 shadow-xl dark:bg-red-950/30"
+              icon="▶"
+              iconBg="bg-red-500 text-white"
+              title="Gadget Reviews"
+              cta="Subscribe 304k"
+              ctaClass="bg-red-500 text-white"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
         </div>
-      </main>
+
+        {/* How to Paint - right side, mid-low */}
+        <div className="absolute right-[4%] bottom-[18%] w-52 rotate-[4deg]">
+          <FloatingCard
+            className="bg-orange-50 shadow-xl dark:bg-orange-950/30"
+            icon="◇"
+            iconBg="bg-orange-500 text-white"
+            title="How to Paint Like Hayao Miyazaki"
+            sub="November 1, 2021"
+            hasImage
+          />
+        </div>
+
+        {/* My Tweets - top right */}
+        <div className="absolute right-[5%] top-[8%] w-48 rotate-[-3deg]">
+          <FloatingCard
+            className="bg-sky-50 shadow-xl dark:bg-sky-950/30"
+            icon="𝕏"
+            iconBg="bg-sky-500 text-white"
+            title="My Tweets"
+            sub="@chloez"
+            cta="Follow 12k"
+            ctaClass="bg-sky-400 text-white"
+          />
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div className="relative z-10 flex min-h-screen flex-col">
+        {/* Centered hero */}
+        <div className="flex flex-1 flex-col items-center justify-center px-4 py-24">
+          {/* Logo */}
+          <div className="mb-8 grid size-12 grid-cols-2 gap-1 rounded-lg">
+            <div className="size-5 rounded-sm bg-blue-500" />
+            <div className="size-5 rounded-sm bg-emerald-500" />
+            <div className="size-5 rounded-sm bg-amber-500" />
+            <div className="size-5 rounded-sm bg-rose-500" />
+          </div>
+
+          <h1 className="max-w-2xl text-center text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
+            Your link-in-bio,{" "}
+            <span className="inline-block rounded-lg bg-emerald-500 px-3 py-0.5 text-white">
+              beautifully organized
+            </span>
+          </h1>
+
+          <p className="mt-5 max-w-sm text-center text-base text-muted-foreground">
+            One page. All your links. Drag, drop, and share.
+          </p>
+
+          <div className="mt-8 flex items-center gap-3">
+            <Link
+              href="/signup"
+              className="inline-flex h-11 items-center justify-center rounded-lg bg-foreground px-6 text-sm font-medium text-background shadow-sm hover:bg-foreground/90"
+            >
+              Get started free
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
+            >
+              Log in
+            </Link>
+          </div>
+        </div>
+
+        {/* Bottom link */}
+        <div className="pb-6 text-center text-sm text-muted-foreground">
+          Log In
+        </div>
+      </div>
+
+      {/* Mobile cards (scrollable row below hero) */}
+      <div className="flex gap-4 overflow-x-auto px-4 pb-8 lg:hidden">
+        <div className="w-44 shrink-0">
+          <FloatingCard
+            className="bg-amber-50 dark:bg-amber-950/30"
+            icon="☕"
+            iconBg="bg-amber-500/20 text-amber-700"
+            title="Support my art"
+            cta="Support"
+            ctaClass="bg-emerald-500 text-white"
+          />
+        </div>
+        <div className="w-44 shrink-0">
+          <FloatingCard
+            className="bg-sky-50 dark:bg-sky-950/30"
+            icon="𝕏"
+            iconBg="bg-sky-500 text-white"
+            title="My Tweets"
+            sub="@chloez"
+            cta="Follow 12k"
+            ctaClass="bg-sky-400 text-white"
+          />
+        </div>
+        <div className="w-44 shrink-0">
+          <FloatingCard
+            className="bg-red-50 dark:bg-red-950/30"
+            icon="▶"
+            iconBg="bg-red-500 text-white"
+            title="Gadget Reviews"
+            cta="Subscribe 304k"
+            ctaClass="bg-red-500 text-white"
+          />
+        </div>
+        <div className="w-52 shrink-0">
+          <FloatingCard
+            className="bg-orange-50 dark:bg-orange-950/30"
+            icon="◇"
+            iconBg="bg-orange-500 text-white"
+            title="How to Paint Like Hayao Miyazaki"
+            sub="November 1, 2021"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FloatingCard({
+  className,
+  icon,
+  iconBg = "bg-muted",
+  title,
+  sub,
+  cta,
+  ctaClass,
+  hasImage,
+}: {
+  className?: string;
+  icon: string;
+  iconBg?: string;
+  title: string;
+  sub?: string;
+  cta?: string;
+  ctaClass?: string;
+  hasImage?: boolean;
+}) {
+  return (
+    <div
+      className={`flex flex-col gap-2.5 rounded-2xl border border-border/40 p-4 shadow-lg backdrop-blur-sm ${className ?? ""}`}
+    >
+      <div
+        className={`inline-flex size-10 items-center justify-center rounded-xl text-lg ${iconBg}`}
+      >
+        {icon}
+      </div>
+      <h3 className="text-sm font-semibold leading-tight text-foreground">{title}</h3>
+      {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+      {hasImage && (
+        <div className="mt-1 h-20 w-full overflow-hidden rounded-lg bg-gradient-to-br from-green-200 to-amber-100 dark:from-green-900/30 dark:to-amber-900/30" />
+      )}
+      {cta && (
+        <span
+          className={`mt-auto w-fit rounded-full px-3 py-1 text-xs font-medium ${ctaClass ?? ""}`}
+        >
+          {cta}
+        </span>
+      )}
     </div>
   );
 }

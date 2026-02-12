@@ -209,7 +209,15 @@ export function DashboardClient() {
       {/* Top bar - subtle, matches Bento */}
       <header className="sticky top-0 z-40 border-b border-border/40 bg-card/90 backdrop-blur">
         <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-4 px-4">
-          <span className="text-lg font-bold tracking-tight">MyLinks</span>
+          <div className="flex items-center gap-4">
+            <span className="text-lg font-bold tracking-tight">MyLinks</span>
+            <a
+              href="/explore"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Explore
+            </a>
+          </div>
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-2 sm:flex">
               <span className="text-xs text-muted-foreground">

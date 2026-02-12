@@ -126,7 +126,7 @@ export default async function Home() {
               : "One page. All your links. Drag, drop, and share."}
           </p>
 
-          <div className="mt-8 flex items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {isAuthenticated ? (
               <>
                 <Link
@@ -143,6 +143,12 @@ export default async function Home() {
                     My profile
                   </Link>
                 )}
+                <Link
+                  href="/explore"
+                  className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
+                >
+                  Explore
+                </Link>
               </>
             ) : (
               <>
@@ -157,6 +163,12 @@ export default async function Home() {
                   className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
                 >
                   Log in
+                </Link>
+                <Link
+                  href="/explore"
+                  className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
+                >
+                  Explore
                 </Link>
               </>
             )}

@@ -28,7 +28,7 @@ export function CardNote({ card, isEditing, compact, onDelete, onUpdate }: Props
 
   return (
     <div
-      className={`relative flex h-full min-w-0 flex-col rounded-2xl border border-border/60 bg-white shadow-sm dark:bg-card ${compact ? "rounded-xl p-2" : "p-4"}`}
+      className={`relative flex h-full min-w-0 flex-col rounded-2xl border border-border/60 bg-card shadow-sm ${compact ? "rounded-xl p-2" : "p-4"}`}
     >
       {isEditing && onDelete && (
         <button

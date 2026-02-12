@@ -28,7 +28,7 @@ export default async function Home() {
   const isAuthenticated = !!session?.user;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-background overflow-hidden relative">
+    <div className="min-h-screen bg-background overflow-hidden relative">
       {/* Floating cards layer - behind hero text, pushed to edges */}
       <div className="pointer-events-none fixed inset-0 hidden lg:block">
         {/* Support my art - top left */}
@@ -46,7 +46,7 @@ export default async function Home() {
         {/* The Verge + Gadget Reviews cluster - bottom left */}
         <div className="absolute left-[3%] bottom-[12%] w-52 rotate-[2deg]">
           <FloatingCard
-            className="bg-white shadow-xl dark:bg-card"
+            className="bg-card shadow-xl"
             icon="V"
             iconBg="bg-violet-500 text-white font-bold"
             title="The Verge is partnering with the Computer History Museum"

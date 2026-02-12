@@ -19,7 +19,7 @@ export function CardImage({ card, isEditing, compact, onDelete }: Props) {
   return (
     <div
       className={cn(
-        "relative h-full min-w-0 overflow-hidden rounded-2xl border border-border/60 bg-white shadow-sm dark:bg-card",
+        "relative h-full min-w-0 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm",
         compact && "rounded-xl"
       )}
     >

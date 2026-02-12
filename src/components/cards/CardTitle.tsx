@@ -17,7 +17,7 @@ export function CardTitle({ card, isEditing, compact, onDelete, onUpdate }: Prop
   return (
     <div
       className={cn(
-        "relative flex h-full min-w-0 items-center rounded-2xl border border-border/60 bg-white shadow-sm dark:bg-card",
+        "relative flex h-full min-w-0 items-center rounded-2xl border border-border/60 bg-card shadow-sm",
         compact ? "rounded-xl px-2" : "px-4",
         isEditing && onDelete && (compact ? "pl-7" : "pl-10")
       )}

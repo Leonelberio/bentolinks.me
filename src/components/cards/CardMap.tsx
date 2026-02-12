@@ -20,7 +20,7 @@ export function CardMap({ card, isEditing, compact, onDelete, onUpdate }: Props)
   return (
     <div
       className={cn(
-        "relative flex h-full min-w-0 flex-col rounded-2xl border border-border/60 bg-white shadow-sm dark:bg-card",
+        "relative flex h-full min-w-0 flex-col rounded-2xl border border-border/60 bg-card shadow-sm",
         compact && "rounded-xl"
       )}
     >

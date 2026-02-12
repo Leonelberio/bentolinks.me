@@ -207,7 +207,7 @@ export function DashboardClient() {
   return (
     <div className={cn("min-h-screen bg-muted/20 pb-32", themeClass)}>
       {/* Top bar - subtle, matches Bento */}
-      <header className="sticky top-0 z-40 border-b border-border/40 bg-white/90 backdrop-blur dark:bg-background/90">
+      <header className="sticky top-0 z-40 border-b border-border/40 bg-card/90 backdrop-blur">
         <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-4 px-4">
           <span className="text-lg font-bold tracking-tight">MyLinks</span>
           <div className="flex items-center gap-3">
@@ -264,7 +264,7 @@ export function DashboardClient() {
       </div>
 
       {/* Bottom bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/40 bg-white/95 pt-2 backdrop-blur dark:bg-card/95">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/40 bg-card/95 pt-2 backdrop-blur">
         {/* Stats row */}
         <div className="mx-auto flex h-8 max-w-4xl items-center gap-3 px-4">
           <button

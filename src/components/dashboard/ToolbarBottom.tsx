@@ -85,12 +85,12 @@ export function ToolbarBottom({
               value={linkInput}
               onChange={(e) => setLinkInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleAddLink()}
-              className="h-10 rounded-xl border-border bg-white pr-16 shadow-sm dark:bg-card"
+              className="h-10 rounded-xl border-border bg-card pr-16 shadow-sm"
             />
             <button
               type="button"
               onClick={handlePaste}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md border border-border bg-white px-3 py-1 text-xs font-medium text-foreground shadow-sm hover:bg-muted dark:bg-card"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md border border-border bg-card px-3 py-1 text-xs font-medium text-foreground shadow-sm hover:bg-muted"
             >
               Paste
             </button>
@@ -98,7 +98,7 @@ export function ToolbarBottom({
         </div>
 
         {/* Main toolbar - scroll on small screens, touch-friendly targets */}
-        <div className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-border/60 bg-white/95 px-2 py-2 shadow-lg backdrop-blur sm:gap-2 sm:overflow-visible sm:px-3 dark:bg-card/95">
+        <div className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-border/60 bg-card/95 px-2 py-2 shadow-lg backdrop-blur sm:gap-2 sm:overflow-visible sm:px-3">
           {/* Share button */}
           <button
             type="button"

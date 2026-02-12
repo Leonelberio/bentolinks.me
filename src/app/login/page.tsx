@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen bg-white dark:bg-background">
+    <div className="flex min-h-screen bg-background">
       {/* Left side — form */}
       <div className="flex flex-1 flex-col justify-center px-8 py-12 lg:px-16">
         <div className="mx-auto w-full max-w-md">

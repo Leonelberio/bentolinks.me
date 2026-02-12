@@ -3,6 +3,27 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import type { CardType } from "@/generated/prisma/enums";
 
+const HOSTNAME_TO_PLATFORM: Record<string, string> = {
+  "twitter.com": "twitter",
+  "x.com": "x",
+  "instagram.com": "instagram",
+  "linkedin.com": "linkedin",
+  "github.com": "github",
+  "youtube.com": "youtube",
+  "facebook.com": "facebook",
+  "whatsapp.com": "whatsapp",
+};
+
+function platformFromUrl(url: string | undefined): string | null {
+  if (!url?.trim()) return null;
+  try {
+    const host = new URL(url.trim()).hostname.toLowerCase().replace(/^www\./, "");
+    return HOSTNAME_TO_PLATFORM[host] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
@@ -55,6 +76,10 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    const resolvedPlatform =
+      type === "SOCIAL_LINK" && (platform ?? url)
+        ? platform ?? platformFromUrl(url)
+        : platform ?? null;
     const card = await prisma.card.create({
       data: {
         userId: session.user.id,
@@ -66,7 +91,7 @@ export async function POST(request: Request) {
         title: title ?? null,
         content: content ?? null,
         url: url ?? null,
-        platform: platform ?? null,
+        platform: resolvedPlatform ?? null,
         location: location ?? null,
         latitude: latitude ?? null,
         longitude: longitude ?? null,

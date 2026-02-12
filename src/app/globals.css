@@ -116,6 +116,61 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+/* Theme: Ocean - blue/teal palette */
+.theme-ocean {
+  --primary: oklch(0.488 0.243 264.376);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --accent: oklch(0.65 0.15 220);
+  --accent-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.55 0.2 250);
+}
+.dark .theme-ocean {
+  --primary: oklch(0.65 0.2 250);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.35 0.08 220);
+  --ring: oklch(0.6 0.2 250);
+}
+
+/* Theme: Forest - green palette */
+.theme-forest {
+  --primary: oklch(0.45 0.15 155);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.7 0.12 155);
+  --accent-foreground: oklch(0.2 0.05 155);
+  --ring: oklch(0.5 0.15 155);
+}
+.dark .theme-forest {
+  --primary: oklch(0.6 0.18 155);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.3 0.06 155);
+  --ring: oklch(0.55 0.15 155);
+}
+
+/* Theme: Warm - amber/orange palette */
+.theme-warm {
+  --primary: oklch(0.55 0.2 45);
+  --primary-foreground: oklch(0.2 0.05 45);
+  --accent: oklch(0.92 0.08 75);
+  --accent-foreground: oklch(0.3 0.08 45);
+  --ring: oklch(0.6 0.2 55);
+}
+.dark .theme-warm {
+  --primary: oklch(0.75 0.15 55);
+  --primary-foreground: oklch(0.2 0.05 55);
+  --accent: oklch(0.35 0.08 55);
+  --ring: oklch(0.65 0.18 55);
+}
+
+/* Theme: Soft - extra rounded (bento stays, UI elements rounder) */
+.theme-soft {
+  --radius: 1rem;
+}
+
+/* Theme: Sharp - minimal corners */
+.theme-sharp {
+  --radius: 0.25rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

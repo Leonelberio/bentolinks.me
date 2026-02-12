@@ -4,10 +4,24 @@ import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { BentoPrismaAdapter } from "@/lib/auth-adapter";
 
+const THIRTY_DAYS = 30 * 24 * 60 * 60;
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.AUTH_SECRET,
   adapter: BentoPrismaAdapter(),
-  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
+  session: { strategy: "jwt", maxAge: THIRTY_DAYS },
+  cookies: {
+    sessionToken: {
+      name: "authjs.session-token",
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: THIRTY_DAYS,
+      },
+    },
+  },
   pages: {
     signIn: "/login",
   },

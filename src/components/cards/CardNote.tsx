@@ -8,11 +8,12 @@ import { useState, useEffect } from "react";
 type Props = {
   card: CardRecord;
   isEditing?: boolean;
+  compact?: boolean;
   onDelete?: () => void;
   onUpdate?: (data: Partial<CardRecord>) => void;
 };
 
-export function CardNote({ card, isEditing, onDelete, onUpdate }: Props) {
+export function CardNote({ card, isEditing, compact, onDelete, onUpdate }: Props) {
   const [content, setContent] = useState(card.content ?? "");
 
   useEffect(() => {
@@ -26,15 +27,17 @@ export function CardNote({ card, isEditing, onDelete, onUpdate }: Props) {
   }
 
   return (
-    <div className="relative flex h-full flex-col rounded-2xl border border-border/60 bg-white p-4 shadow-sm dark:bg-card">
+    <div
+      className={`relative flex h-full min-w-0 flex-col rounded-2xl border border-border/60 bg-white shadow-sm dark:bg-card ${compact ? "rounded-xl p-2" : "p-4"}`}
+    >
       {isEditing && onDelete && (
         <button
           type="button"
           onClick={onDelete}
-          className="absolute right-2 top-2 z-10 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground [div:hover>&]:opacity-100"
+          className={`absolute z-10 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground [div:hover>&]:opacity-100 ${compact ? "right-1 top-1" : "right-2 top-2"}`}
           aria-label="Delete"
         >
-          <Trash2 className="size-3.5" />
+          <Trash2 className={compact ? "size-3" : "size-3.5"} />
         </button>
       )}
       {isEditing ? (
@@ -43,10 +46,10 @@ export function CardNote({ card, isEditing, onDelete, onUpdate }: Props) {
           value={content}
           onChange={(e) => setContent(e.target.value)}
           onBlur={handleBlur}
-          className="min-h-[100px] flex-1 resize-none border-0 bg-transparent p-0 text-sm shadow-none placeholder:text-muted-foreground/50 focus-visible:ring-0"
+          className={`min-w-0 flex-1 resize-none border-0 bg-transparent p-0 shadow-none placeholder:text-muted-foreground/50 focus-visible:ring-0 ${compact ? "min-h-[60px] text-xs" : "min-h-[100px] text-sm"}`}
         />
       ) : (
-        <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+        <p className={`min-w-0 whitespace-pre-wrap text-muted-foreground line-clamp-6 ${compact ? "text-xs" : "text-sm"}`}>
           {card.content || "Add note..."}
         </p>
       )}

@@ -13,6 +13,8 @@ import { ProfileSidebar } from "@/components/dashboard/ProfileSidebar";
 import type { CardRecord } from "@/types/card";
 import type { CardType } from "@/generated/prisma/enums";
 import { Settings, Eye } from "lucide-react";
+import { normalizeTheme } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 
 async function fetchProfile() {
   const res = await fetch("/api/profile");
@@ -30,6 +32,7 @@ export function DashboardClient() {
   const queryClient = useQueryClient();
   const layoutTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
+  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
 
   const { data: profile } = useQuery({
     queryKey: ["profile"],
@@ -46,6 +49,7 @@ export function DashboardClient() {
       name?: string;
       username?: string;
       bio?: string;
+      theme?: string;
     }) => {
       const res = await fetch("/api/profile", {
         method: "PUT",
@@ -64,22 +68,54 @@ export function DashboardClient() {
       type,
       url,
       title,
-      gridY,
     }: {
       type: CardType;
       url?: string;
       title?: string;
-      gridY?: number;
     }) => {
+      const w = type === "TITLE" ? 4 : 1;
+      const h = type === "NOTE" || type === "MAP" ? 2 : 1;
+      const cols = 4;
+
+      // Find the bottom of the existing grid
+      const bottomY = cards.reduce(
+        (max, c) => Math.max(max, c.gridY + c.gridH),
+        0
+      );
+
+      // Try to find a gap in the grid, scanning row by row
+      let bestX = 0;
+      let bestY = bottomY; // fallback: append at the bottom
+      const occupied = (sx: number, sy: number, sw: number, sh: number) =>
+        cards.some(
+          (c) =>
+            c.gridX < sx + sw &&
+            c.gridX + c.gridW > sx &&
+            c.gridY < sy + sh &&
+            c.gridY + c.gridH > sy
+        );
+
+      let found = false;
+      for (let y = 0; y <= bottomY && !found; y++) {
+        for (let x = 0; x <= cols - w; x++) {
+          if (!occupied(x, y, w, h)) {
+            bestX = x;
+            bestY = y;
+            found = true;
+            break;
+          }
+        }
+      }
+
       const res = await fetch("/api/cards", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type,
-          gridX: 0,
-          gridY: gridY ?? cards.length,
-          gridW: type === "TITLE" ? 4 : 1,
-          gridH: type === "NOTE" || type === "MAP" ? 2 : 1,
+          gridX: bestX,
+          gridY: bestY,
+          gridW: w,
+          gridH: h,
           url: url || null,
           title: title || null,
         }),
@@ -143,10 +179,9 @@ export function DashboardClient() {
         type,
         url: payload?.url,
         title: payload?.title,
-        gridY: cards.length,
       });
     },
-    [addCardMutation, cards.length]
+    [addCardMutation]
   );
 
   const handleShare = useCallback(() => {
@@ -167,19 +202,42 @@ export function DashboardClient() {
     );
   }
 
+  const themeClass = profile?.theme ? `theme-${normalizeTheme(profile.theme)}` : "";
+
   return (
-    <div className="min-h-screen bg-muted/20 pb-32">
+    <div className={cn("min-h-screen bg-muted/20 pb-32", themeClass)}>
       {/* Top bar - subtle, matches Bento */}
       <header className="sticky top-0 z-40 border-b border-border/40 bg-white/90 backdrop-blur dark:bg-background/90">
-        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-4">
+        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-4 px-4">
           <span className="text-lg font-bold tracking-tight">MyLinks</span>
-          <button
-            type="button"
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            Sign out
-          </button>
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 sm:flex">
+              <span className="text-xs text-muted-foreground">
+                The app is fully free — support if you&apos;d like
+              </span>
+              <a
+                href="https://www.buymeacoffee.com/adagbelean9"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0"
+                aria-label="Buy me a coffee"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=adagbelean9&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+                  alt="Buy me a coffee"
+                  className="h-8 w-auto"
+                />
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/" })}
+              className="text-sm text-muted-foreground hover:text-foreground"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       </header>
 
@@ -195,6 +253,7 @@ export function DashboardClient() {
         <div className="min-w-0 flex-1">
           <GridEditor
             cards={cards}
+            previewMode={previewMode}
             onLayoutChange={handleLayoutChange}
             onDeleteCard={(id) => deleteCardMutation.mutate(id)}
             onUpdateCard={(id, data) =>
@@ -233,6 +292,8 @@ export function DashboardClient() {
           onShare={handleShare}
           username={profile?.username ?? null}
           shareCopied={shareCopied}
+          previewMode={previewMode}
+          onPreviewModeChange={setPreviewMode}
         />
       </div>
     </div>

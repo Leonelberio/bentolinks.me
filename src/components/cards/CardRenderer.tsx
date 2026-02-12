@@ -10,6 +10,7 @@ import { CardTitle } from "./CardTitle";
 type CardRendererProps = {
   card: CardRecord;
   isEditing?: boolean;
+  compact?: boolean;
   onDelete?: (id: string) => void;
   onUpdate?: (id: string, data: Partial<CardRecord>) => void;
 };
@@ -17,11 +18,13 @@ type CardRendererProps = {
 export function CardRenderer({
   card,
   isEditing = false,
+  compact = false,
   onDelete,
   onUpdate,
 }: CardRendererProps) {
   const common = {
     isEditing,
+    compact,
     onDelete: onDelete ? () => onDelete(card.id) : undefined,
     onUpdate: onUpdate
       ? (data: Partial<CardRecord>) => onUpdate(card.id, data)

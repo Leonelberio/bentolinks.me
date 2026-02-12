@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { THEME_OPTIONS, normalizeTheme, type ThemeId } from "@/lib/theme";
 
 type Profile = {
   id: string;
@@ -12,23 +13,26 @@ type Profile = {
   email: string | null;
   image: string | null;
   bio: string | null;
+  theme: string | null;
 };
 
 type ProfileSidebarProps = {
   profile: Profile | null;
-  onUpdate: (data: { name?: string; username?: string; bio?: string }) => void;
+  onUpdate: (data: { name?: string; username?: string; bio?: string; theme?: string }) => void;
 };
 
 export function ProfileSidebar({ profile, onUpdate }: ProfileSidebarProps) {
   const [name, setName] = useState(profile?.name ?? "");
   const [username, setUsername] = useState(profile?.username ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
+  const [theme, setTheme] = useState<ThemeId>(normalizeTheme(profile?.theme));
 
   useEffect(() => {
     if (profile) {
       setName(profile.name ?? "");
       setUsername(profile.username ?? "");
       setBio(profile.bio ?? "");
+      setTheme(normalizeTheme(profile.theme));
     }
   }, [profile]);
 
@@ -38,6 +42,11 @@ export function ProfileSidebar({ profile, onUpdate }: ProfileSidebarProps) {
       username: username.trim() || undefined,
       bio: bio.trim() || undefined,
     });
+  }
+
+  function handleThemeChange(value: ThemeId) {
+    setTheme(value);
+    onUpdate({ theme: value });
   }
 
   if (!profile) return null;
@@ -93,6 +102,24 @@ export function ProfileSidebar({ profile, onUpdate }: ProfileSidebarProps) {
         <p className="text-xs text-muted-foreground">
           mylinks.app/{username || "username"}
         </p>
+      </div>
+
+      {/* Theme */}
+      <div className="space-y-2">
+        <label className="text-xs font-medium text-muted-foreground">
+          Theme
+        </label>
+        <select
+          value={theme}
+          onChange={(e) => handleThemeChange(e.target.value as ThemeId)}
+          className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {THEME_OPTIONS.map((opt) => (
+            <option key={opt.id} value={opt.id}>
+              {opt.label} — {opt.description}
+            </option>
+          ))}
+        </select>
       </div>
     </aside>
   );

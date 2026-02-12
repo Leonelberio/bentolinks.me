@@ -1,6 +1,7 @@
 "use client";
 
 import GridLayout from "react-grid-layout";
+import { verticalCompactor } from "react-grid-layout/core";
 import "react-grid-layout/css/styles.css";
 import type { CardRecord } from "@/types/card";
 import { CardRenderer } from "@/components/cards/CardRenderer";
@@ -22,6 +23,7 @@ export function GridPublic({ cards }: GridPublicProps) {
         className="layout"
         layout={layout}
         width={800}
+        compactor={verticalCompactor}
         gridConfig={{
           cols: 4,
           rowHeight: 140,

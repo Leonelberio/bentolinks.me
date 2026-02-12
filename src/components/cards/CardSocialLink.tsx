@@ -1,8 +1,39 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import type { CardRecord } from "@/types/card";
+import { Input } from "@/components/ui/input";
 import { Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const HOSTNAME_TO_PLATFORM: Record<string, string> = {
+  "twitter.com": "twitter",
+  "x.com": "x",
+  "instagram.com": "instagram",
+  "linkedin.com": "linkedin",
+  "github.com": "github",
+  "youtube.com": "youtube",
+  "facebook.com": "facebook",
+  "whatsapp.com": "whatsapp",
+};
+
+function platformFromUrl(url: string): string | null {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    return HOSTNAME_TO_PLATFORM[host] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function getFaviconUrl(url: string): string | null {
+  try {
+    const host = new URL(url).hostname;
+    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+  } catch {
+    return null;
+  }
+}
 
 const PLATFORM_CONFIG: Record<
   string,
@@ -119,11 +150,29 @@ function getConfig(platform: string | null) {
 type Props = {
   card: CardRecord;
   isEditing?: boolean;
+  compact?: boolean;
   onDelete?: () => void;
   onUpdate?: (data: Partial<CardRecord>) => void;
 };
 
-export function CardSocialLink({ card, isEditing, onDelete }: Props) {
+export function CardSocialLink({ card, isEditing, compact, onDelete, onUpdate }: Props) {
+  const [title, setTitle] = useState(card.title ?? "");
+  const [url, setUrl] = useState(card.url ?? "");
+  const [faviconError, setFaviconError] = useState(false);
+
+  const displayUrl = (isEditing ? url.trim() : card.url) || "";
+  const faviconUrl = displayUrl ? getFaviconUrl(displayUrl) : null;
+  const showFavicon = faviconUrl && !faviconError;
+
+  useEffect(() => {
+    setTitle(card.title ?? "");
+    setUrl(card.url ?? "");
+  }, [card.id, card.title, card.url]);
+
+  useEffect(() => {
+    setFaviconError(false);
+  }, [displayUrl]);
+
   const config = getConfig(card.platform);
   const displayTitle = card.title || card.platform || "Link";
 
@@ -136,48 +185,123 @@ export function CardSocialLink({ card, isEditing, onDelete }: Props) {
     }
   }
 
+  function handleUrlBlur() {
+    const trimmed = url.trim();
+    if (trimmed && onUpdate) {
+      const platform = platformFromUrl(trimmed);
+      onUpdate({ url: trimmed, ...(platform && { platform }) });
+    } else if (onUpdate) {
+      onUpdate({ url: trimmed || null });
+    }
+  }
+
+  function handleTitleBlur() {
+    if (onUpdate) onUpdate({ title: title.trim() || null });
+  }
+
   return (
-    <div className="relative flex h-full flex-col rounded-2xl border border-border/60 bg-white p-4 shadow-sm dark:bg-card">
+    <div
+      className={cn(
+        "relative flex h-full min-w-0 flex-col rounded-2xl border border-border/60 bg-white shadow-sm dark:bg-card",
+        compact ? "p-2 rounded-xl" : "p-4"
+      )}
+    >
       {isEditing && onDelete && (
         <button
           type="button"
           onClick={onDelete}
-          className="absolute right-2 top-2 z-10 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100 [div:hover>&]:opacity-100"
+          className={cn(
+            "absolute z-10 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100 [div:hover>&]:opacity-100",
+            compact ? "right-1 top-1" : "right-2 top-2"
+          )}
           aria-label="Delete"
         >
-          <Trash2 className="size-3.5" />
+          <Trash2 className={cn(compact ? "size-3" : "size-3.5")} />
         </button>
       )}
 
-      {/* Platform icon */}
+      {/* Favicon or platform icon - responsive / compact */}
       <div
         className={cn(
-          "mb-3 inline-flex size-10 shrink-0 items-center justify-center rounded-xl",
-          config.bgColor,
-          config.color
+          "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg",
+          compact ? "mb-1.5 h-6 w-6" : "mb-2 h-8 w-8 sm:mb-3 sm:h-10 sm:w-10 sm:rounded-xl",
+          !showFavicon && config.bgColor,
+          !showFavicon && config.color
         )}
       >
-        {config.icon}
+        {showFavicon ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={faviconUrl ?? ""}
+            alt=""
+            width={24}
+            height={24}
+            className={cn("object-contain", compact ? "h-4 w-4" : "h-5 w-5 sm:h-6 sm:w-6")}
+            onError={() => setFaviconError(true)}
+          />
+        ) : (
+          <span className={cn("flex items-center justify-center [&>svg]:size-full [&>span]:text-sm", compact ? "h-4 w-4 [&>span]:text-xs" : "h-5 w-5 sm:h-6 sm:w-6 [&>span]:text-base sm:[&>span]:text-lg")}>
+            {config.icon}
+          </span>
+        )}
       </div>
 
-      {/* Title */}
-      <p className="text-sm font-semibold leading-tight text-foreground">
-        {displayTitle}
-      </p>
+      {/* Title - editable in edit mode */}
+      {isEditing && onUpdate ? (
+        <Input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={handleTitleBlur}
+          placeholder="Link title"
+          className={cn("mb-0.5 border-0 bg-transparent p-0 font-semibold shadow-none focus-visible:ring-0", compact ? "h-6 text-xs" : "h-8 text-sm")}
+        />
+      ) : (
+        <p className={cn("truncate font-semibold leading-tight text-foreground", compact ? "text-xs" : "text-sm")}>
+          {displayTitle}
+        </p>
+      )}
 
-      {/* Hostname */}
-      {hostname && (
-        <p className="mt-0.5 text-xs text-muted-foreground">{hostname}</p>
+      {/* URL / hostname - editable in edit mode */}
+      {isEditing && onUpdate ? (
+        <Input
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          onBlur={handleUrlBlur}
+          placeholder="https://..."
+          className={cn("mt-0.5 border-0 bg-transparent p-0 text-muted-foreground shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0", compact ? "h-5 text-[10px]" : "h-7 text-xs")}
+        />
+      ) : (
+        hostname && (
+          <p className={cn("truncate text-muted-foreground", compact ? "mt-0.5 text-[10px]" : "mt-0.5 text-xs")}>
+            {hostname}
+          </p>
+        )
       )}
 
       {/* CTA button */}
-      {card.url && (
+      {card.url && !isEditing && (
         <a
           href={card.url}
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            "mt-auto inline-flex w-fit items-center gap-1 rounded-lg px-3 py-1 text-xs font-semibold",
+            "mt-auto inline-flex w-fit max-w-full items-center justify-center gap-1 truncate rounded-lg font-semibold",
+            compact ? "px-2 py-0.5 text-[10px]" : "px-3 py-1 text-xs",
+            config.ctaBg,
+            config.ctaText
+          )}
+        >
+          {config.label}
+        </a>
+      )}
+      {isEditing && url.trim() && (
+        <a
+          href={url.trim()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "mt-auto inline-flex w-fit max-w-full items-center justify-center truncate rounded-lg font-semibold",
+            compact ? "px-2 py-0.5 text-[10px]" : "px-3 py-1 text-xs",
             config.ctaBg,
             config.ctaText
           )}

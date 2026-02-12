@@ -1,6 +1,32 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { auth } from "@/auth";
 
-export default function Home() {
+export async function generateMetadata(): Promise<Metadata> {
+  const session = await auth();
+  if (session?.user?.name) {
+    return {
+      title: `${session.user.name} | MyLinks`,
+      description: "Your link-in-bio, beautifully organized.",
+    };
+  }
+  if (session?.user) {
+    const username = (session.user as { username?: string }).username;
+    return {
+      title: username ? `${username} | MyLinks` : "MyLinks",
+      description: "Your link-in-bio, beautifully organized.",
+    };
+  }
+  return {
+    title: "MyLinks",
+    description: "Your link-in-bio, beautifully organized.",
+  };
+}
+
+export default async function Home() {
+  const session = await auth();
+  const isAuthenticated = !!session?.user;
+
   return (
     <div className="min-h-screen bg-white dark:bg-background overflow-hidden relative">
       {/* Floating cards layer - behind hero text, pushed to edges */}
@@ -77,36 +103,72 @@ export default function Home() {
           </div>
 
           <h1 className="max-w-2xl text-center text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
-            Your link-in-bio,{" "}
-            <span className="inline-block rounded-lg bg-emerald-500 px-3 py-0.5 text-white">
-              beautifully organized
-            </span>
+            {isAuthenticated ? (
+              <>
+                Welcome back,{" "}
+                <span className="inline-block rounded-lg bg-emerald-500 px-3 py-0.5 text-white">
+                  {session?.user?.name ?? (session?.user as { username?: string })?.username ?? "you"}
+                </span>
+              </>
+            ) : (
+              <>
+                Your link-in-bio,{" "}
+                <span className="inline-block rounded-lg bg-emerald-500 px-3 py-0.5 text-white">
+                  beautifully organized
+                </span>
+              </>
+            )}
           </h1>
 
           <p className="mt-5 max-w-sm text-center text-base text-muted-foreground">
-            One page. All your links. Drag, drop, and share.
+            {isAuthenticated
+              ? "Manage your links or view your profile."
+              : "One page. All your links. Drag, drop, and share."}
           </p>
 
           <div className="mt-8 flex items-center gap-3">
-            <Link
-              href="/signup"
-              className="inline-flex h-11 items-center justify-center rounded-lg bg-foreground px-6 text-sm font-medium text-background shadow-sm hover:bg-foreground/90"
-            >
-              Get started free
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
-            >
-              Log in
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex h-11 items-center justify-center rounded-lg bg-foreground px-6 text-sm font-medium text-background shadow-sm hover:bg-foreground/90"
+                >
+                  Dashboard
+                </Link>
+                {(session?.user as { username?: string })?.username && (
+                  <Link
+                    href={`/${(session.user as { username?: string }).username}`}
+                    className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
+                  >
+                    My profile
+                  </Link>
+                )}
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/signup"
+                  className="inline-flex h-11 items-center justify-center rounded-lg bg-foreground px-6 text-sm font-medium text-background shadow-sm hover:bg-foreground/90"
+                >
+                  Get started free
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
+                >
+                  Log in
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Bottom link */}
-        <div className="pb-6 text-center text-sm text-muted-foreground">
-          Log In
-        </div>
+        {/* Bottom link - only when not authenticated */}
+        {!isAuthenticated && (
+          <div className="pb-6 text-center text-sm text-muted-foreground">
+            <Link href="/login" className="hover:underline">Log in</Link>
+          </div>
+        )}
       </div>
 
       {/* Mobile cards (scrollable row below hero) */}

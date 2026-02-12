@@ -21,6 +21,8 @@ type ToolbarBottomProps = {
   onShare: () => void;
   username: string | null;
   shareCopied?: boolean;
+  previewMode?: "desktop" | "mobile";
+  onPreviewModeChange?: (mode: "desktop" | "mobile") => void;
 };
 
 const ADD_CARD_BUTTONS: {
@@ -30,23 +32,23 @@ const ADD_CARD_BUTTONS: {
 }[] = [
   {
     type: "SOCIAL_LINK",
-    icon: <Link2 className="size-4" />,
+    icon: <Link2 className="size-4 shrink-0 sm:size-4" />,
     label: "Add link",
   },
   {
     type: "IMAGE",
-    icon: <ImageIcon className="size-4" />,
+    icon: <ImageIcon className="size-4 shrink-0 sm:size-4" />,
     label: "Add image",
   },
   {
     type: "NOTE",
-    icon: <MessageSquareQuote className="size-4" />,
+    icon: <MessageSquareQuote className="size-4 shrink-0 sm:size-4" />,
     label: "Add note",
   },
-  { type: "MAP", icon: <MapPin className="size-4" />, label: "Add map" },
+  { type: "MAP", icon: <MapPin className="size-4 shrink-0 sm:size-4" />, label: "Add map" },
   {
     type: "TITLE",
-    icon: <Mail className="size-4" />,
+    icon: <Mail className="size-4 shrink-0 sm:size-4" />,
     label: "Add title",
   },
 ];
@@ -55,11 +57,10 @@ export function ToolbarBottom({
   onAddCard,
   onShare,
   shareCopied,
+  previewMode = "desktop",
+  onPreviewModeChange,
 }: ToolbarBottomProps) {
   const [linkInput, setLinkInput] = useState("");
-  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">(
-    "desktop"
-  );
 
   function handlePaste() {
     navigator.clipboard.readText().then((text) => setLinkInput(text));
@@ -96,60 +97,60 @@ export function ToolbarBottom({
           </div>
         </div>
 
-        {/* Main toolbar */}
-        <div className="flex items-center gap-2 rounded-2xl border border-border/60 bg-white/95 px-3 py-2 shadow-lg backdrop-blur dark:bg-card/95">
+        {/* Main toolbar - scroll on small screens, touch-friendly targets */}
+        <div className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-border/60 bg-white/95 px-2 py-2 shadow-lg backdrop-blur sm:gap-2 sm:overflow-visible sm:px-3 dark:bg-card/95">
           {/* Share button */}
           <button
             type="button"
             onClick={onShare}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-500 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600"
+            className="inline-flex h-10 min-h-10 min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-emerald-500 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600 sm:h-9 sm:min-h-0 sm:min-w-0"
           >
             {shareCopied ? "Copied!" : "Share my MyLinks"}
           </button>
 
           {/* Separator */}
-          <div className="mx-1 h-6 w-px bg-border" />
+          <div className="mx-0.5 h-6 w-px shrink-0 bg-border sm:mx-1" />
 
-          {/* Add card type buttons */}
+          {/* Add card type buttons - 44px min touch target on mobile */}
           {ADD_CARD_BUTTONS.map(({ type, icon, label }) => (
             <button
               key={type}
               type="button"
               onClick={() => onAddCard(type)}
               title={label}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex size-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:size-8 sm:min-w-0"
             >
               {icon}
             </button>
           ))}
 
           {/* Separator */}
-          <div className="mx-1 h-6 w-px bg-border" />
+          <div className="mx-0.5 h-6 w-px shrink-0 bg-border sm:mx-1" />
 
           {/* Preview mode toggles */}
           <button
             type="button"
-            onClick={() => setPreviewMode("desktop")}
-            className={`inline-flex size-8 items-center justify-center rounded-lg transition-colors ${
+            onClick={() => onPreviewModeChange?.("desktop")}
+            className={`inline-flex size-10 min-w-10 shrink-0 items-center justify-center rounded-lg transition-colors sm:size-8 sm:min-w-0 ${
               previewMode === "desktop"
                 ? "bg-foreground text-background"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
             title="Desktop preview"
           >
-            <Monitor className="size-4" />
+            <Monitor className="size-4 shrink-0" />
           </button>
           <button
             type="button"
-            onClick={() => setPreviewMode("mobile")}
-            className={`inline-flex size-8 items-center justify-center rounded-lg transition-colors ${
+            onClick={() => onPreviewModeChange?.("mobile")}
+            className={`inline-flex size-10 min-w-10 shrink-0 items-center justify-center rounded-lg transition-colors sm:size-8 sm:min-w-0 ${
               previewMode === "mobile"
                 ? "bg-foreground text-background"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
             title="Mobile preview"
           >
-            <Smartphone className="size-4" />
+            <Smartphone className="size-4 shrink-0" />
           </button>
         </div>
       </div>

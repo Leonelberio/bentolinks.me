@@ -16,6 +16,7 @@ export async function GET() {
       email: true,
       image: true,
       bio: true,
+      theme: true,
     },
   });
   if (!user) {
@@ -31,16 +32,21 @@ export async function PUT(request: Request) {
   }
   try {
     const body = await request.json();
-    const { name, username, bio, image } = body as {
+    const { name, username, bio, image, theme } = body as {
       name?: string;
       username?: string;
       bio?: string;
       image?: string;
+      theme?: string;
     };
-    const data: { name?: string | null; username?: string; bio?: string | null; image?: string | null } = {};
+    const data: { name?: string | null; username?: string; bio?: string | null; image?: string | null; theme?: string | null } = {};
     if (name !== undefined) data.name = name?.trim() || null;
     if (bio !== undefined) data.bio = bio?.trim() || null;
     if (image !== undefined) data.image = image || null;
+    if (theme !== undefined) {
+      const valid = ["default", "ocean", "forest", "warm", "soft", "sharp"].includes(theme);
+      data.theme = valid ? theme : "default";
+    }
     if (username !== undefined) {
       const slug = String(username).trim().toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 30) || "user";
       const existing = await prisma.user.findFirst({
@@ -65,6 +71,7 @@ export async function PUT(request: Request) {
       email: updated.email,
       image: updated.image,
       bio: updated.bio,
+      theme: updated.theme,
     });
   } catch (e) {
     console.error(e);

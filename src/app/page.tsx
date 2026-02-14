@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { auth } from "@/auth";
+import { WaitlistForm } from "@/components/landing/WaitlistForm";
 
 export async function generateMetadata(): Promise<Metadata> {
   const session = await auth();
@@ -18,8 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
     };
   }
   return {
-    title: "MyLinks",
-    description: "Your link-in-bio, beautifully organized.",
+    title: "MyLinks — Join the waitlist",
+    description: "Your link-in-bio, beautifully organized. Join the waitlist to get early access.",
   };
 }
 
@@ -120,67 +121,53 @@ export default async function Home() {
             )}
           </h1>
 
-          <p className="mt-5 max-w-sm text-center text-base text-muted-foreground">
+          <p className="mt-5 max-w-md text-center text-base text-muted-foreground">
             {isAuthenticated
               ? "Manage your links or view your profile."
-              : "One page. All your links. Drag, drop, and share."}
+              : "One page. All your links. Join the waitlist to get early access."}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {isAuthenticated ? (
-              <>
+          {isAuthenticated ? (
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/dashboard"
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-foreground px-6 text-sm font-medium text-background shadow-sm hover:bg-foreground/90"
+              >
+                Dashboard
+              </Link>
+              {(session?.user as { username?: string })?.username && (
                 <Link
-                  href="/dashboard"
-                  className="inline-flex h-11 items-center justify-center rounded-lg bg-foreground px-6 text-sm font-medium text-background shadow-sm hover:bg-foreground/90"
-                >
-                  Dashboard
-                </Link>
-                {(session?.user as { username?: string })?.username && (
-                  <Link
-                    href={`/${(session.user as { username?: string }).username}`}
-                    className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
-                  >
-                    My profile
-                  </Link>
-                )}
-                <Link
-                  href="/explore"
+                  href={`/${(session.user as { username?: string }).username}`}
                   className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
                 >
-                  Explore
+                  My profile
                 </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/signup"
-                  className="inline-flex h-11 items-center justify-center rounded-lg bg-foreground px-6 text-sm font-medium text-background shadow-sm hover:bg-foreground/90"
-                >
-                  Get started free
-                </Link>
-                <Link
-                  href="/login"
-                  className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
-                >
-                  Log in
-                </Link>
-                <Link
-                  href="/explore"
-                  className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
-                >
-                  Explore
-                </Link>
-              </>
-            )}
-          </div>
+              )}
+              <Link
+                href="/explore"
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-6 text-sm font-medium hover:bg-muted"
+              >
+                Explore
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-8 w-full max-w-md">
+              <WaitlistForm />
+            </div>
+          )}
         </div>
 
-        {/* Bottom link - only when not authenticated */}
-        {!isAuthenticated && (
-          <div className="pb-6 text-center text-sm text-muted-foreground">
-            <Link href="/login" className="hover:underline">Log in</Link>
-          </div>
-        )}
+        {/* Footer: creator credit */}
+        <footer className="pb-6 text-center text-sm text-muted-foreground">
+          <a
+            href="https://x.com/leonel_adagbe"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline"
+          >
+            Created by @leonel_adagbe
+          </a>
+        </footer>
       </div>
 
       {/* Mobile cards (scrollable row below hero) */}
